@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Baseline">
+<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Baseline</title>
+<style>
+:root {
+  --bg: #F4F4F1; --card: #FFFFFF; --line: #E4E3DE; --ink: #15171A; --quiet: #6B6F76; --faint: #A3A6AB;
+  --accent: #2F63D8; --accent-soft: rgba(47, 99, 216, 0.12); --good: #23865A; --warn: #B7791F;
+  --shadow: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --r: 18px; --tabh: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E1013; --card: #181B20; --line: #262A31; --ink: #F1F2F4; --quiet: #9BA0A8; --faint: #5E636B;
+    --accent: #6F9BFF; --accent-soft: rgba(111, 155, 255, 0.16); --good: #4CC38A; --warn: #E3A63B; --shadow: none; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+main { padding: calc(env(safe-area-inset-top) + 14px) 18px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px); max-width: 560px; margin: 0 auto; }
+header.top { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 14px; }
+header.top h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+header.top .sub { color: var(--quiet); font-size: 13px; }
+.gear { background: none; border: 0; color: var(--quiet); padding: 6px; margin: -6px -6px -6px 6px; }
+.gear svg { width: 22px; height: 22px; display: block; }
+.card { background: var(--card); border-radius: var(--r); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.label { color: var(--quiet); font-size: 13px; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.big { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.mid { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.val { font-size: 19px; font-weight: 650; }
+.note { color: var(--quiet); font-size: 13px; margin-top: 4px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.row2 .card, .row3 .card { margin-bottom: 0; padding: 14px; }
+.stack { display: grid; gap: 12px; margin-bottom: 12px; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 12px; padding: 11px 10px; text-align: center; font-size: 14px; transition: background .15s, border-color .15s; }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.chips4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chips5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.dotcol { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line); }
+.dot.on { background: var(--accent); border-color: var(--accent); }
+.dotlab { font-size: 11px; color: var(--quiet); margin-top: 6px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.wd { border: 1.5px solid var(--line); border-radius: 10px; text-align: center; padding: 10px 0; font-size: 13px; color: var(--quiet); }
+.wd.booked { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.wd.done { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.wd.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.trend { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 64px; align-items: end; }
+.trend .dotcol { gap: 5px; }
+.list { display: grid; gap: 10px; }
+.li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.li .k { color: var(--quiet); }
+textarea, input[type=text], input[type=url], input[type=datetime-local], input[type=password] {
+  width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 12px; resize: none; }
+textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+.btn { width: 100%; border: 0; border-radius: 14px; padding: 14px; background: var(--accent); color: #fff; font-weight: 650; font-size: 16px; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.btn:disabled { opacity: .5; }
+.check { display: flex; align-items: center; gap: 12px; padding: 9px 0; border: 0; background: none; width: 100%; text-align: left; font-size: 16px; }
+.ring { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--faint); flex: none; display: grid; place-items: center; }
+.check.on .ring { background: var(--accent); border-color: var(--accent); }
+.check.on .ring::after { content: ""; width: 9px; height: 5px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.section { font-size: 13px; color: var(--quiet); margin: 18px 2px 8px; }
+.empty { color: var(--quiet); font-size: 14px; }
+.status { text-align: center; color: var(--faint); font-size: 12px; margin-top: 18px; }
+.warn { color: var(--warn); }
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 10; }
+nav.tabs button { background: none; border: 0; height: var(--tabh); color: var(--quiet); font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+nav.tabs button svg { width: 23px; height: 23px; }
+nav.tabs button.on { color: var(--accent); font-weight: 600; }
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 20; display: flex; align-items: flex-end; }
+.sheet .panel { background: var(--bg); width: 100%; max-height: 92vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); }
+.panel h2 { margin: 2px 2px 12px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+.panel h2 button { background: none; border: 0; color: var(--accent); font-size: 16px; font-weight: 600; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: var(--quiet); margin: 0 2px 6px; }
+.wkrow { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 8px; margin-bottom: 6px; }
+.wkrow .chips4 .chip { padding: 8px 4px; font-size: 13px; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 30; max-width: 90vw; }
+.saved { color: var(--good); font-weight: 600; font-size: 14px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+'use strict';
+/* ---------- storage ---------- */
+const KEY = 'baseline-v1';
+const DEFAULT_WEEK = { mon: 'home', tue: 'home', wed: 'london', thu: 'home', fri: 'home', sat: 'off', sun: 'off' };
+const blank = () => ({ cfg: { url: '', token: '', start: '', week: Object.assign({}, DEFAULT_WEEK), train: '' },
+  feed: null, fetchedAt: 0, floor: {}, drafts: {}, queue: [], tab: 'today' });
+let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.cfg) return Object.assign(blank(), s, { cfg: Object.assign(blank().cfg, s.cfg) }); } catch (e) {} return blank(); })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WKEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const todayISO = () => iso(new Date());
+const journalDate = () => { const n = new Date(); if (n.getHours() < 4) n.setDate(n.getDate() - 1); return iso(n); };
+const fmtLong = s => { const d = parse(s); return DAYS_LONG[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+const fmtShort = s => { const d = parse(s); return DAYS[d.getDay()] + ' ' + d.getDate(); };
+const relDay = s => { const t = todayISO(); if (s === t) return 'Today'; if (s === addDays(t, 1)) return 'Tomorrow'; return fmtShort(s); };
+const mondayOf = s => { const d = parse(s); const off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off); return iso(d); };
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let toastTimer = null;
+function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
+const F = () => S.feed || {};
+const TYPES = { home: 'Home', office: 'Office', london: 'London', off: 'Off' };
+const FLOOR = [['noAlcohol', 'No alcohol'], ['movement', 'Movement'], ['protein', 'Protein with meals'], ['bed', 'Bed on time']];
+
+/* ---------- data access ---------- */
+const journalList = () => (F().journal || []);
+const entryFor = d => journalList().find(e => e.date === d) || null;
+function floorFor(d) {
+  if (S.floor[d]) return S.floor[d];
+  const e = entryFor(d);
+  return e ? { noAlcohol: !!e.noAlcohol, movement: !!e.movement, protein: !!e.protein, bed: !!e.bed } : { noAlcohol: false, movement: false, protein: false, bed: false };
+}
+function dayType(d) {
+  const prev = S.drafts[addDays(d, -1)] || entryFor(addDays(d, -1));
+  if (prev && prev.tomorrow && TYPES[prev.tomorrow]) return prev.tomorrow;
+  return S.cfg.week[WKEYS[parse(d).getDay()]] || 'home';
+}
+function daysClear() {
+  if (!S.cfg.start) return null;
+  const t = Date.parse(S.cfg.start);
+  if (isNaN(t)) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 864e5));
+}
+const season = () => (F().training && F().training.season) || null;
+function nextSession() {
+  const s = season(); if (!s) return null;
+  const t = todayISO();
+  return s.matches.find(m => !m.played && m.date >= t) || null;
+}
+const money = () => F().money || null;
+
+/* ---------- network ---------- */
+async function api(method, payload) {
+  const c = S.cfg;
+  if (!c.url || !c.token) throw Object.assign(new Error('not-configured'), { quiet: true });
+  let res;
+  if (method === 'GET') res = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(c.token), { cache: 'no-store' });
+  else res = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: c.token }, payload)) });
+  if (!res.ok) throw Object.assign(new Error('The feed replied with status ' + res.status + '.'), { fatal: true });
+  const text = await res.text();
+  let j; try { j = JSON.parse(text); } catch (e) { throw Object.assign(new Error('The feed replied with a page instead of data. Check the web app URL and that it is deployed for Anyone.'), { fatal: true }); }
+  if (!j.ok) throw Object.assign(new Error(j.error || 'The feed refused the request.'), { fatal: true });
+  return j.data;
+}
+let syncing = false, lastError = '';
+async function refresh(quiet) {
+  if (syncing) return; syncing = true; render();
+  try {
+    await flush();
+    const d = await api('GET');
+    S.feed = d; S.fetchedAt = Date.now(); lastError = '';
+    // local floor ticks that the sheet now holds can go
+    Object.keys(S.floor).forEach(k => { if (k < addDays(todayISO(), -2)) delete S.floor[k]; });
+    save();
+  } catch (e) {
+    lastError = e.quiet ? '' : (e.fatal ? e.message : 'offline');
+    if (!quiet && e.fatal) toast(e.message);
+  }
+  syncing = false; render();
+}
+async function flush() {
+  while (S.queue.length) {
+    const d = await api('POST', S.queue[0]);
+    S.queue.shift(); if (d && d.journal) { S.feed = Object.assign({}, S.feed, { journal: d.journal }); } save();
+  }
+}
+async function post(payload) {
+  try { const d = await api('POST', payload); if (d && d.journal) S.feed = Object.assign({}, S.feed, { journal: d.journal }); save(); return 'sent'; }
+  catch (e) { if (e.fatal) { toast(e.message); return 'failed'; } S.queue.push(payload); save(); return 'queued'; }
+}
+
+/* ---------- icons ---------- */
+const I = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg>',
+  training: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  shopping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2"/><circle cx="5" cy="17.5" r="1.3"/></svg>',
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h4"/></svg>',
+  journal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6z"/><path d="M6 3.5v17M10 8.5h5M10 12h5"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+const TABS = [['today', 'Today'], ['training', 'Training'], ['shopping', 'Shopping'], ['money', 'Money'], ['journal', 'Journal']];
+
+/* ---------- views ---------- */
+function header(title, sub, gear) {
+  return '<header class="top"><div><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
+    (gear ? '<button class="gear" data-act="settings" aria-label="Settings">' + I.gear + '</button>' : '') + '</header>';
+}
+function statusLine() {
+  let s = '';
+  if (syncing) s = 'Updating…';
+  else if (!S.cfg.url || !S.cfg.token) s = 'Not connected yet. Add the feed in Settings.';
+  else if (lastError === 'offline') s = 'Offline. Showing what was saved' + (S.fetchedAt ? ' at ' + timeOf(S.fetchedAt) : '') + '.';
+  else if (lastError) s = '<span class="warn">' + esc(lastError) + '</span>';
+  else if (S.fetchedAt) s = 'Updated ' + timeOf(S.fetchedAt) + (S.queue.length ? ' · ' + S.queue.length + ' to send' : '');
+  const errs = F().errors || {};
+  const errText = Object.keys(errs).map(k => '<div class="warn">' + esc(k) + ': ' + esc(errs[k]) + '</div>').join('');
+  return '<div class="status">' + s + errText + '</div>';
+}
+const timeOf = t => { const d = new Date(t); const same = iso(d) === todayISO(); return (same ? '' : fmtShort(iso(d)) + ' ') + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+function floorDotsCard() {
+  const t = todayISO();
+  const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(t, -i));
+  const cols = days.map(d => {
+    const f = floorFor(d); const n = FLOOR.filter(([k]) => f[k]).length;
+    let dots = ''; for (let j = 0; j < 4; j++) dots += '<span class="dot' + (j < n ? ' on' : '') + '"></span>';
+    return '<div><div class="dotcol">' + dots + '</div><div class="dotlab">' + DAYS[parse(d).getDay()][0] + '</div></div>';
+  }).join('');
+  return '<div class="card"><div class="label"><span>Floor, last seven days</span></div><div class="dots">' + cols + '</div></div>';
+}
+function floorChips(d) {
+  const f = floorFor(d);
+  return '<div class="chips">' + FLOOR.map(([k, name]) => '<button class="chip' + (f[k] ? ' on' : '') + '" data-floor="' + k + '" data-date="' + d + '">' + name + '</button>').join('') + '</div>';
+}
+
+function viewToday() {
+  const t = todayISO(), type = dayType(t), dc = daysClear(), m = money(), ns = nextSession();
+  let h = header('Today', fmtLong(t), true);
+  if (type !== 'home') h += '<div style="margin:-6px 2px 12px"><span class="pill">' + TYPES[type] + ' day</span></div>';
+  h += '<div class="card"><div class="label"><span>Days clear</span></div>' +
+    (dc == null ? '<div class="empty">Set the date your count runs from in Settings.</div>' : '<div class="big">' + dc + '</div>') + '</div>';
+  if (type === 'london') {
+    h += '<div class="card"><div class="label"><span>Getting home</span></div>' +
+      (S.cfg.train ? '<div class="val">' + esc(S.cfg.train) + '</div><div class="note">Your usual train, from Settings</div>' : '<div class="empty">Add your usual train home in Settings.</div>') + '</div>';
+  }
+  h += '<div class="card"><div class="label"><span>The floor today</span><span>' + FLOOR.filter(([k]) => floorFor(t)[k]).length + ' of 4</span></div>' + floorChips(t) + '</div>';
+  h += '<div class="row3" style="margin-bottom:12px">' +
+    tile('Next gym', ns ? relDay(ns.date) : (season() ? 'None booked' : '–'), ns && ns.workout ? 'Workout ' + ns.workout : '') +
+    tile('Safe per day', m && m.perDay.value ? m.perDay.value : '–', '') +
+    tile('Pay day in', m && m.daysToPay != null ? m.daysToPay + (m.daysToPay === 1 ? ' day' : ' days') : '–', '') + '</div>';
+  if (type === 'london') h += '<div class="card"><div class="label"><span>Before you go</span></div><div>Mark today as a hazard in <b>Clear Mornings</b>.</div></div>';
+  h += floorDotsCard();
+  return h + statusLine();
+}
+function tile(label, value, note) {
+  return '<div class="card"><div class="label"><span>' + esc(label) + '</span></div><div class="val">' + esc(value) + '</div>' + (note ? '<div class="note">' + esc(note) + '</div>' : '') + '</div>';
+}
+
+function viewTraining() {
+  const tr = F().training, s = season(), t = todayISO();
+  let h = header('Training', 'Week of ' + fmtShort(mondayOf(t)).replace(/^\w+ /, '') + ' ' + MONTHS[parse(mondayOf(t)).getMonth()].slice(0, 3), false);
+  if (!tr) return h + '<div class="card empty">Training appears once the feed is connected.</div>' + statusLine();
+  const byDate = {}; (s ? s.matches : []).forEach(m => { byDate[m.date] = m; });
+  const mon = mondayOf(t);
+  let week = ''; for (let i = 0; i < 7; i++) { const d = addDays(mon, i), m = byDate[d];
+    week += '<div class="wd' + (m ? (m.played ? ' done' : ' booked') : '') + (d === t ? ' today' : '') + '">' + DAYS[parse(d).getDay()][0] + '</div>'; }
+  h += '<div class="card"><div class="label"><span>Gym days this week</span><span>done · booked</span></div><div class="week">' + week + '</div></div>';
+  const month = t.slice(0, 7), doneMonth = s ? s.matches.filter(m => m.played && m.date.slice(0, 7) === month).length : 0;
+  const ns = nextSession();
+  const last7 = tr.days.filter(d => d.date > addDays(t, -7));
+  const withP = last7.filter(d => d.proteinG != null && d.proteinG > 0);
+  const pPct = withP.length && tr.proteinTarget ? Math.round(withP.reduce((a, d) => a + d.proteinG, 0) / withP.length / tr.proteinTarget * 100) : null;
+  const withS = last7.filter(d => d.steps != null && d.steps > 0);
+  const steps = withS.length ? Math.round(withS.reduce((a, d) => a + d.steps, 0) / withS.length) : null;
+  const bed = last7.filter(d => d.bed).length;
+  h += '<div class="row2" style="margin-bottom:10px">' + tile('Sessions this month', doneMonth + ' of 12', 'The monthly floor') +
+    tile('Next session', ns ? relDay(ns.date) : 'None booked', ns && ns.workout ? 'Workout ' + ns.workout : '') + '</div>';
+  h += '<div class="row3" style="margin-bottom:12px">' +
+    tile('Protein', pPct == null ? '–' : pPct + '%', 'of ' + (tr.proteinTarget || '') + ' g, 7 days') +
+    tile('Steps a day', steps == null ? '–' : steps.toLocaleString('en-GB'), '7-day average') +
+    tile('Bed on time', bed + ' of 7', 'last 7 days') + '</div>';
+  // twelve weeks of sessions
+  const start = addDays(mon, -77); let cols = '';
+  for (let w = 0; w < 12; w++) {
+    const a = addDays(start, w * 7), b = addDays(a, 7);
+    const n = s ? s.matches.filter(m => m.played && m.date >= a && m.date < b).length : 0;
+    let dots = ''; for (let j = 0; j < 4; j++) dots += '<span class="dot' + (j < n ? ' on' : '') + '"></span>';
+    cols += '<div class="dotcol">' + dots + '</div>';
+  }
+  h += '<div class="card"><div class="label"><span>Sessions a week, last 12 weeks</span></div><div class="trend">' + cols + '</div>' +
+    '<div class="li" style="margin-top:8px"><span class="note" style="margin:0">12 weeks ago</span><span class="note" style="margin:0">this week</span></div></div>';
+  const weights = tr.days.filter(d => d.weight).map(d => ({ date: d.date, weight: d.weight })).concat(s ? s.measures : []).sort((a, b) => a.date < b.date ? -1 : 1);
+  const w = weights.length ? weights[weights.length - 1] : null;
+  if (w || tr.startWeight) {
+    const cur = w ? w.weight : tr.startWeight;
+    h += '<div class="card"><div class="label"><span>Weight</span>' + (w ? '<span>' + fmtShort(w.date) + '</span>' : '') + '</div><div class="mid">' + cur + ' kg</div>' +
+      '<div class="note">Started at ' + tr.startWeight + ' kg · goal ' + tr.goalWeight + ' kg' + (tr.startWeight && cur && tr.startWeight - cur >= 0.1 ? ' · ' + (Math.round((tr.startWeight - cur) * 10) / 10) + ' kg down so far' : '') + '</div></div>';
+  }
+  return h + statusLine();
+}
+
+function viewShopping() {
+  return header('Shopping list', '', false) +
+    '<div class="card"><div class="mid" style="margin-bottom:6px">Coming in phase 2</div>' +
+    '<div class="note" style="font-size:14px">The meals you pick at Sunday\'s board meeting in The Season will become this list. Tick what\'s already in at home, then tick as you go round the shop.</div></div>' + statusLine();
+}
+
+function viewMoney() {
+  const m = money();
+  let h = header('Money', m ? m.cycle.replace(/\. Cycle.*$/, '').replace(/^Pay cycle /, 'Cycle ') : '', false);
+  if (!m) return h + '<div class="card empty">Money appears once the feed is connected.</div>' + statusLine();
+  h += '<div class="card"><div class="label"><span>Left to spend</span></div><div class="big">' + esc(m.left.value || '–') + '</div>' +
+    '<div class="note">' + esc([m.left.note, m.perDay.value ? m.perDay.value + ' a day' : ''].filter(Boolean).join(' · ')) + '</div></div>';
+  h += '<div class="row2" style="margin-bottom:12px">' +
+    tile('Pay day in', m.daysToPay != null ? m.daysToPay + (m.daysToPay === 1 ? ' day' : ' days') : '–', m.nextPay) +
+    tile('Food budget left', m.foodLeft || '–', m.foodBudget ? 'of ' + m.foodBudget : '') + '</div>';
+  h += '<div class="card"><div class="label"><span>Spent so far</span><span>' + esc(m.pace.value) + '</span></div><div class="val">' + esc(m.spent.value) +
+    (m.allowance.value ? ' <span class="note" style="font-weight:400">of ' + esc(m.allowance.value) + '</span>' : '') + '</div>' +
+    (m.pace.note ? '<div class="note">' + esc(m.pace.note) + '</div>' : '') + '</div>';
+  const next = m.accounts.filter(a => /\d{4}/.test(a.clearedBy)).sort((a, b) => Date.parse('1 ' + a.clearedBy) - Date.parse('1 ' + b.clearedBy))[0];
+  h += '<div class="card"><div class="label"><span>Debt</span></div><div class="mid">' + esc(m.debt.value) + '</div><div class="list" style="margin-top:10px">' +
+    '<div class="li"><span class="k">Debt-free</span><span>' + esc(m.debtFree.value) + '</span></div>' +
+    (next ? '<div class="li"><span class="k">Next cleared</span><span>' + esc(next.name.replace(/ \(.*\)$/, '')) + ', ' + esc(next.clearedBy) + '</span></div>' : '') +
+    (m.repaid.value ? '<div class="li"><span class="k">Repaid so far</span><span>' + esc(m.repaid.value) + '</span></div>' : '') + '</div></div>';
+  if (m.upcoming.length) h += '<div class="card"><div class="label"><span>Next 7 days</span></div><div class="list">' +
+    m.upcoming.map(u => '<div class="li"><span>' + esc(u.date) + ', ' + esc(u.what) + '</span><span>' + esc(u.amount) + '</span></div>').join('') + '</div></div>';
+  return h + statusLine();
+}
+
+function draftFor(d) {
+  if (!S.drafts[d]) {
+    const e = entryFor(d);
+    S.drafts[d] = e ? { rating: e.rating || null, line: e.line || '', tomorrow: e.tomorrow || '', harder: e.harder || '', saved: true }
+      : { rating: null, line: '', tomorrow: '', harder: '', saved: false };
+  }
+  const dr = S.drafts[d];
+  if (!dr.tomorrow) dr.tomorrow = S.cfg.week[WKEYS[parse(addDays(d, 1)).getDay()]] || 'home';
+  return dr;
+}
+function viewJournal() {
+  const d = journalDate(), dr = draftFor(d), f = floorFor(d);
+  let h = header('Journal', fmtLong(d), false);
+  h += '<div class="card"><div class="label"><span>1. The floor</span></div>' +
+    FLOOR.map(([k, name]) => '<button class="check' + (f[k] ? ' on' : '') + '" data-floor="' + k + '" data-date="' + d + '"><span class="ring"></span>' + name + '</button>').join('') + '</div>';
+  h += '<div class="card"><div class="label"><span>2. The day</span></div><div class="chips5" style="margin-bottom:10px">' +
+    [1, 2, 3, 4, 5].map(n => '<button class="chip' + (dr.rating === n ? ' on' : '') + '" data-rate="' + n + '">' + n + '</button>').join('') + '</div>' +
+    '<textarea id="j-line" rows="2" placeholder="One line on the day">' + esc(dr.line) + '</textarea></div>';
+  h += '<div class="card"><div class="label"><span>3. Tomorrow</span><span>' + fmtShort(addDays(d, 1)) + '</span></div><div class="chips4" style="margin-bottom:10px">' +
+    Object.keys(TYPES).map(k => '<button class="chip' + (dr.tomorrow === k ? ' on' : '') + '" data-tomorrow="' + k + '">' + TYPES[k] + '</button>').join('') + '</div>' +
+    '<textarea id="j-harder" rows="2" placeholder="Anything harder tomorrow?">' + esc(dr.harder) + '</textarea></div>';
+  h += '<button class="btn" data-act="save-journal"' + (syncing ? ' disabled' : '') + '>' + (dr.saved ? 'Update tonight\'s entry' : 'Save tonight\'s entry') + '</button>';
+  if (dr.saved && dr.justSaved) h += '<div class="saved">Saved</div>';
+  const recent = journalList().filter(e => e.date < d).slice(-5).reverse();
+  if (recent.length) h += '<div class="section">Recent</div><div class="card"><div class="list">' + recent.map(e =>
+    '<div><div class="li"><span class="k">' + fmtShort(e.date) + '</span><span>' + (e.rating ? e.rating + ' of 5' : '') + '</span></div>' + (e.line ? '<div style="margin-top:2px">' + esc(e.line) + '</div>' : '') + '</div>').join('') + '</div></div>';
+  return h + statusLine();
+}
+
+function viewSettings() {
+  const c = S.cfg;
+  const wk = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(k => '<div class="wkrow"><span class="note" style="margin:0">' + k[0].toUpperCase() + k.slice(1) + '</span><div class="chips4">' +
+    Object.keys(TYPES).map(t => '<button class="chip' + (c.week[k] === t ? ' on' : '') + '" data-week="' + k + '" data-type="' + t + '">' + TYPES[t] + '</button>').join('') + '</div></div>').join('');
+  return '<div class="panel"><h2>Settings <button data-act="close">Done</button></h2>' +
+    '<div class="field"><label>Feed web app URL</label><input type="url" id="s-url" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>' +
+    '<div class="field"><label>Token (Settings tab of the Baseline sheet, cell B2)</label><input type="password" id="s-token" value="' + esc(c.token) + '" autocapitalize="off" autocorrect="off"></div>' +
+    '<div class="field"><label>Count runs from</label><input type="datetime-local" id="s-start" value="' + esc(c.start) + '"></div>' +
+    '<div class="field"><label>Usual week</label>' + wk + '</div>' +
+    '<div class="field"><label>Usual train home on London days</label><input type="text" id="s-train" value="' + esc(c.train) + '" placeholder="For example, 18:45 from Charing Cross"></div>' +
+    '<button class="btn" data-act="save-settings">Save and refresh</button></div>';
+}
+
+/* ---------- render ---------- */
+let sheetOpen = false;
+function render() {
+  const views = { today: viewToday, training: viewTraining, shopping: viewShopping, money: viewMoney, journal: viewJournal };
+  const keepLine = $('j-line') ? $('j-line').value : null, keepHarder = $('j-harder') ? $('j-harder').value : null;
+  if (S.tab === 'journal' && keepLine != null) { const dr = draftFor(journalDate()); dr.line = keepLine; dr.harder = keepHarder; }
+  $('app').innerHTML = (views[S.tab] || viewToday)();
+  $('tabs').innerHTML = TABS.map(([k, n]) => '<button class="' + (S.tab === k ? 'on' : '') + '" data-tab="' + k + '">' + I[k] + '<span>' + n + '</span></button>').join('');
+  let sh = document.querySelector('.sheet');
+  if (sheetOpen) { if (!sh) { sh = document.createElement('div'); sh.className = 'sheet'; document.body.appendChild(sh); } sh.innerHTML = viewSettings(); }
+  else if (sh) sh.remove();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) { if (ev.target.classList && ev.target.classList.contains('sheet')) { sheetOpen = false; render(); } return; }
+  if (b.dataset.tab) { S.tab = b.dataset.tab; save(); render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.floor) {
+    const d = b.dataset.date, f = Object.assign({}, floorFor(d)); f[b.dataset.floor] = !f[b.dataset.floor];
+    S.floor[d] = f; if (S.drafts[d]) S.drafts[d].justSaved = false; save(); render(); return;
+  }
+  if (b.dataset.rate) { const dr = draftFor(journalDate()); syncText(dr); dr.rating = Number(b.dataset.rate); dr.justSaved = false; save(); render(); return; }
+  if (b.dataset.tomorrow) { const dr = draftFor(journalDate()); syncText(dr); dr.tomorrow = b.dataset.tomorrow; dr.justSaved = false; save(); render(); return; }
+  if (b.dataset.week) { readSettingsFields(); S.cfg.week[b.dataset.week] = b.dataset.type; save(); render(); return; }
+  const act = b.dataset.act;
+  if (act === 'settings') { sheetOpen = true; render(); return; }
+  if (act === 'close') { readSettingsFields(); save(); sheetOpen = false; render(); return; }
+  if (act === 'save-settings') { readSettingsFields(); save(); sheetOpen = false; render(); refresh(false); return; }
+  if (act === 'save-journal') {
+    const d = journalDate(), dr = draftFor(d); syncText(dr);
+    const entry = Object.assign({ date: d }, floorFor(d), { rating: dr.rating, line: dr.line.trim(), tomorrow: dr.tomorrow, harder: dr.harder.trim() });
+    const res = await post({ action: 'journal', entry });
+    if (res === 'failed') return;
+    dr.saved = true; dr.justSaved = true; save(); render();
+    if (res === 'queued') toast('Saved on this phone. It will send when you are back online.');
+  }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'j-line' || ev.target.id === 'j-harder') { const dr = draftFor(journalDate()); syncText(dr); dr.justSaved = false; save(); }
+});
+function syncText(dr) { if ($('j-line')) dr.line = $('j-line').value; if ($('j-harder')) dr.harder = $('j-harder').value; }
+function readSettingsFields() {
+  if (!$('s-url')) return;
+  S.cfg.url = $('s-url').value.trim(); S.cfg.token = $('s-token').value.trim(); S.cfg.start = $('s-start').value; S.cfg.train = $('s-train').value.trim();
+}
+
+/* ---------- start ---------- */
+// drafts older than a week are dropped; the sheet keeps the entries
+Object.keys(S.drafts).forEach(k => { if (k < addDays(todayISO(), -7)) delete S.drafts[k]; });
+render();
+refresh(true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - S.fetchedAt > 5 * 60000) refresh(true); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
