@@ -150,9 +150,16 @@ function dayType(d) {
   if (prev && prev.tomorrow && TYPES[prev.tomorrow]) return prev.tomorrow;
   return S.cfg.week[WKEYS[parse(d).getDay()]] || 'home';
 }
+function countFrom() {
+  const so = F().sobriety;
+  if (so && so.lastDrink) return { t: Number(so.lastDrink), from: 'Clear Mornings' };
+  if (S.cfg.start && !isNaN(Date.parse(S.cfg.start))) return { t: Date.parse(S.cfg.start), from: 'Settings' };
+  return null;
+}
 function daysClear() {
-  if (!S.cfg.start) return null;
-  const t = Date.parse(S.cfg.start);
+  const c = countFrom();
+  if (!c) return null;
+  const t = c.t;
   if (isNaN(t)) return null;
   return Math.max(0, Math.floor((Date.now() - t) / 864e5));
 }
@@ -253,7 +260,7 @@ function viewToday() {
   let h = header('Today', fmtLong(t), true);
   if (type !== 'home') h += '<div style="margin:-6px 2px 12px"><span class="pill">' + TYPES[type] + ' day</span></div>';
   h += '<div class="card"><div class="label"><span>Days clear</span></div>' +
-    (dc == null ? '<div class="empty">Set the date your count runs from in Settings.</div>' : '<div class="big">' + dc + '</div>') + '</div>';
+    (dc == null ? '<div class="empty">Link Clear Mornings, or set a date in Settings.</div>' : '<div class="big">' + dc + '</div><div class="note">From ' + countFrom().from + '</div>') + '</div>';
   if (type === 'london') {
     h += '<div class="card"><div class="label"><span>Getting home</span></div>' +
       (S.cfg.train ? '<div class="val">' + esc(S.cfg.train) + '</div><div class="note">Your usual train, from Settings</div>' : '<div class="empty">Add your usual train home in Settings.</div>') + '</div>';
@@ -375,10 +382,12 @@ function viewSettings() {
   const c = S.cfg;
   const wk = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(k => '<div class="wkrow"><span class="note" style="margin:0">' + k[0].toUpperCase() + k.slice(1) + '</span><div class="chips4">' +
     Object.keys(TYPES).map(t => '<button class="chip' + (c.week[k] === t ? ' on' : '') + '" data-week="' + k + '" data-type="' + t + '">' + TYPES[t] + '</button>').join('') + '</div></div>').join('');
+  const conn = syncing ? 'Checking…' : (!c.url || !c.token) ? 'Not connected: paste the feed URL and token, then Save.' : lastError === 'offline' ? 'Could not reach the feed (offline?).' : lastError ? 'Problem: ' + esc(lastError) : S.fetchedAt ? 'Connected. Updated ' + timeOf(S.fetchedAt) + '.' : 'Not checked yet.';
   return '<div class="panel"><h2>Settings <button data-act="close">Done</button></h2>' +
+    '<div class="card" style="padding:12px 14px"><div class="note" style="margin:0">' + conn + '</div></div>' +
     '<div class="field"><label>Feed web app URL</label><input type="url" id="s-url" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>' +
     '<div class="field"><label>Token (Settings tab of the Baseline sheet, cell B2)</label><input type="password" id="s-token" value="' + esc(c.token) + '" autocapitalize="off" autocorrect="off"></div>' +
-    '<div class="field"><label>Count runs from</label><input type="datetime-local" id="s-start" value="' + esc(c.start) + '"></div>' +
+    '<div class="field"><label>Count</label><div class="note" style="margin:0 2px 8px">' + (F().sobriety && F().sobriety.lastDrink ? 'Linked to Clear Mornings (last sent ' + esc(F().sobriety.sentAt) + '). The date below is not used.' : 'Not linked to Clear Mornings yet. In Clear Mornings, open Your record, then Link to Baseline, and paste the same URL and token. Until then this date is used:') + '</div><input type="datetime-local" id="s-start" value="' + esc(c.start) + '"></div>' +
     '<div class="field"><label>Usual week</label>' + wk + '</div>' +
     '<div class="field"><label>Usual train home on London days</label><input type="text" id="s-train" value="' + esc(c.train) + '" placeholder="For example, 18:45 from Charing Cross"></div>' +
     '<button class="btn" data-act="save-settings">Save and refresh</button></div>';
@@ -410,8 +419,8 @@ document.addEventListener('click', async ev => {
   if (b.dataset.week) { readSettingsFields(); S.cfg.week[b.dataset.week] = b.dataset.type; save(); render(); return; }
   const act = b.dataset.act;
   if (act === 'settings') { sheetOpen = true; render(); return; }
-  if (act === 'close') { readSettingsFields(); save(); sheetOpen = false; render(); return; }
-  if (act === 'save-settings') { readSettingsFields(); save(); sheetOpen = false; render(); refresh(false); return; }
+  if (act === 'close') { const before = S.cfg.url + '|' + S.cfg.token; readSettingsFields(); save(); sheetOpen = false; render(); if (before !== S.cfg.url + '|' + S.cfg.token || !S.fetchedAt) refresh(false); return; }
+  if (act === 'save-settings') { readSettingsFields(); save(); render(); refresh(false); return; }
   if (act === 'save-journal') {
     const d = journalDate(), dr = draftFor(d); syncText(dr);
     const entry = Object.assign({ date: d }, floorFor(d), { rating: dr.rating, line: dr.line.trim(), tomorrow: dr.tomorrow, harder: dr.harder.trim() });
@@ -427,7 +436,7 @@ document.addEventListener('input', ev => {
 function syncText(dr) { if ($('j-line')) dr.line = $('j-line').value; if ($('j-harder')) dr.harder = $('j-harder').value; }
 function readSettingsFields() {
   if (!$('s-url')) return;
-  S.cfg.url = $('s-url').value.trim(); S.cfg.token = $('s-token').value.trim(); S.cfg.start = $('s-start').value; S.cfg.train = $('s-train').value.trim();
+  S.cfg.url = $('s-url').value.replace(/\s+/g, ''); S.cfg.token = $('s-token').value.replace(/\s+/g, ''); S.cfg.start = $('s-start').value; S.cfg.train = $('s-train').value.trim();
 }
 
 /* ---------- start ---------- */

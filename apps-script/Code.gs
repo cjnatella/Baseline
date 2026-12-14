@@ -1,6 +1,6 @@
 /**
  * Baseline: the feed between the app and your sheets.
- * Version 1 (December 2026).
+ * Version 2 (December 2026): Clear Mornings sends its last-drink time and a backup of its record.
  *
  * Paste this into Extensions > Apps Script in the "Baseline" sheet, then:
  *  1. Choose "setup" in the function menu and click Run once. Allow access when Google asks.
@@ -8,7 +8,7 @@
  *  2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Deploy, then copy the web app URL.
  *  3. In Baseline on your phone, open Settings and paste the URL and the token.
  *
- * It only reads The Season and the Final Budget sheet. It writes only to this sheet's Journal tab.
+ * It only reads The Season and the Final Budget sheet. It writes only to this sheet: the Journal tab, and the Clear Mornings tab when Clear Mornings is linked.
  * After changing this script later, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
  */
 
@@ -42,6 +42,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (body.action === 'cm') { saveClearMornings_(body); SpreadsheetApp.flush(); return json_({ ok: true, data: { received: true } }); }
     if (body.action === 'journal') saveJournal_(body.entry || {});
     else return json_({ ok: false, error: 'Unknown action: ' + body.action });
     SpreadsheetApp.flush();
@@ -63,6 +64,7 @@ function feed_() {
   try { out.training = training_(); } catch (err) { out.errors.training = String(err && err.message || err); }
   try { out.money = money_(); } catch (err) { out.errors.money = String(err && err.message || err); }
   try { out.journal = journal_(90); } catch (err) { out.errors.journal = String(err && err.message || err); }
+  try { out.sobriety = sobriety_(); } catch (err) { out.errors.sobriety = String(err && err.message || err); }
   return out;
 }
 
@@ -220,6 +222,42 @@ function saveJournal_(entry) {
   const at = dates.indexOf(date);
   if (at >= 0) sh.getRange(at + 2, 1, 1, row.length).setValues([row]);
   else sh.getRange(last + 1, 1, 1, row.length).setValues([row]);
+}
+
+/* ---------- Clear Mornings (this sheet's Clear Mornings tab) ---------- */
+
+function saveClearMornings_(body) {
+  const last = Number(body.lastDrink);
+  if (!last || isNaN(last)) throw new Error('No last-drink time was sent.');
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Clear Mornings');
+  if (!sh) sh = ss.insertSheet('Clear Mornings');
+  sh.clear();
+  const tz = tz_();
+  sh.getRange(1, 1, 5, 2).setValues([
+    ['Sent by Clear Mornings. Do not edit: it is rewritten after each change in the app.', ''],
+    ['Last drink', Utilities.formatDate(new Date(last), tz, 'yyyy-MM-dd HH:mm')],
+    ['Last drink (ms)', String(last)],
+    ['Urges logged', body.urges == null ? '' : Number(body.urges)],
+    ['Sent at', Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm')]
+  ]);
+  sh.getRange('B2:B3').setNumberFormat('@');
+  const record = String(body.record || '');
+  if (record) {
+    sh.getRange(7, 1).setValue('Backup of the Clear Mornings record (restore it from the app if ever needed):');
+    const chunks = [];
+    for (let i = 0; i < record.length; i += 40000) chunks.push([record.slice(i, i + 40000)]);
+    sh.getRange(8, 1, chunks.length, 1).setNumberFormat('@').setValues(chunks);
+  }
+}
+
+function sobriety_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Clear Mornings');
+  if (!sh || sh.getLastRow() < 5) return null;
+  const v = sh.getRange(1, 1, 5, 2).getDisplayValues();
+  const last = Number(v[2][1]);
+  if (!last) return null;
+  return { lastDrink: last, sentAt: v[4][1] };
 }
 
 /* ---------- helpers ---------- */
