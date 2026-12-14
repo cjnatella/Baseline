@@ -235,3 +235,9 @@ function numOrNull_(v) { if (v === '' || v == null) return null; const n = Numbe
 function tz_() { return SpreadsheetApp.getActive().getSpreadsheetTimeZone(); }
 function cellOut_(v) { return Object.prototype.toString.call(v) === '[object Date]' ? Utilities.formatDate(v, tz_(), 'yyyy-MM-dd HH:mm') : v; }
 function json_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
+
+/* Run from the editor to see what the app will receive, without the token. */
+function checkFeed() {
+  const f = feed_();
+  Logger.log(JSON.stringify({ errors: f.errors, money: f.money && { left: f.money.left, perDay: f.money.perDay, daysToPay: f.money.daysToPay, foodLeft: f.money.foodLeft, debt: f.money.debt, debtFree: f.money.debtFree, upcoming: f.money.upcoming }, training: f.training && { proteinTarget: f.training.proteinTarget, days: f.training.days.slice(-3), season: f.training.season && { number: f.training.season.number, played: f.training.season.played, matches: f.training.season.matches.slice(0, 6), measures: f.training.season.measures } }, journal: (f.journal || []).length }));
+}
