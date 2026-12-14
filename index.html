@@ -106,10 +106,12 @@ nav.tabs button.on { color: var(--accent); font-weight: 600; }
 'use strict';
 /* ---------- storage ---------- */
 const KEY = 'baseline-v1';
+const FEED_URL = 'https://script.google.com/macros/s/AKfycby6nftrEd43_0bifUh8TxKado_zi1TaFjG9Iykctpa-wjtL-Y8cL2Tx4cr_AEWuZisTdw/exec';
 const DEFAULT_WEEK = { mon: 'home', tue: 'home', wed: 'london', thu: 'home', fri: 'home', sat: 'off', sun: 'off' };
-const blank = () => ({ cfg: { url: '', token: '', start: '', week: Object.assign({}, DEFAULT_WEEK), train: '' },
+const blank = () => ({ cfg: { url: FEED_URL, token: '', start: '', week: Object.assign({}, DEFAULT_WEEK), train: '' },
   feed: null, fetchedAt: 0, floor: {}, drafts: {}, queue: [], tab: 'today' });
 let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.cfg) return Object.assign(blank(), s, { cfg: Object.assign(blank().cfg, s.cfg) }); } catch (e) {} return blank(); })();
+if (!S.cfg.url) S.cfg.url = FEED_URL;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- dates ---------- */
@@ -230,7 +232,7 @@ function header(title, sub, gear) {
 function statusLine() {
   let s = '';
   if (syncing) s = 'Updating…';
-  else if (!S.cfg.url || !S.cfg.token) s = 'Not connected yet. Add the feed in Settings.';
+  else if (!S.cfg.url || !S.cfg.token) s = 'Not connected yet. Tap the gear and paste your token.';
   else if (lastError === 'offline') s = 'Offline. Showing what was saved' + (S.fetchedAt ? ' at ' + timeOf(S.fetchedAt) : '') + '.';
   else if (lastError) s = '<span class="warn">' + esc(lastError) + '</span>';
   else if (S.fetchedAt) s = 'Updated ' + timeOf(S.fetchedAt) + (S.queue.length ? ' · ' + S.queue.length + ' to send' : '');
@@ -385,8 +387,8 @@ function viewSettings() {
   const conn = syncing ? 'Checking…' : (!c.url || !c.token) ? 'Not connected: paste the feed URL and token, then Save.' : lastError === 'offline' ? 'Could not reach the feed (offline?).' : lastError ? 'Problem: ' + esc(lastError) : S.fetchedAt ? 'Connected. Updated ' + timeOf(S.fetchedAt) + '.' : 'Not checked yet.';
   return '<div class="panel"><h2>Settings <button data-act="close">Done</button></h2>' +
     '<div class="card" style="padding:12px 14px"><div class="note" style="margin:0">' + conn + '</div></div>' +
-    '<div class="field"><label>Feed web app URL</label><input type="url" id="s-url" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>' +
-    '<div class="field"><label>Token (Settings tab of the Baseline sheet, cell B2)</label><input type="password" id="s-token" value="' + esc(c.token) + '" autocapitalize="off" autocorrect="off"></div>' +
+    '<div class="field"><label>Feed web app URL (filled in already)</label><input type="url" id="s-url" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>' +
+    '<div class="field"><label>Token (paste it here)</label><input type="password" id="s-token" value="' + esc(c.token) + '" autocapitalize="off" autocorrect="off"></div>' +
     '<div class="field"><label>Count</label><div class="note" style="margin:0 2px 8px">' + (F().sobriety && F().sobriety.lastDrink ? 'Linked to Clear Mornings (last sent ' + esc(F().sobriety.sentAt) + '). The date below is not used.' : 'Not linked to Clear Mornings yet. In Clear Mornings, open Your record, then Link to Baseline, and paste the same URL and token. Until then this date is used:') + '</div><input type="datetime-local" id="s-start" value="' + esc(c.start) + '"></div>' +
     '<div class="field"><label>Usual week</label>' + wk + '</div>' +
     '<div class="field"><label>Usual train home on London days</label><input type="text" id="s-train" value="' + esc(c.train) + '" placeholder="For example, 18:45 from Charing Cross"></div>' +
@@ -408,7 +410,7 @@ function render() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest('button'); if (!b) { if (ev.target.classList && ev.target.classList.contains('sheet')) { sheetOpen = false; render(); } return; }
+  const b = ev.target.closest('button'); if (!b) { if (ev.target.classList && ev.target.classList.contains('sheet')) { readSettingsFields(); save(); sheetOpen = false; render(); refresh(false); } return; }
   if (b.dataset.tab) { S.tab = b.dataset.tab; save(); render(); window.scrollTo(0, 0); return; }
   if (b.dataset.floor) {
     const d = b.dataset.date, f = Object.assign({}, floorFor(d)); f[b.dataset.floor] = !f[b.dataset.floor];
@@ -431,6 +433,7 @@ document.addEventListener('click', async ev => {
   }
 });
 document.addEventListener('input', ev => {
+  if (ev.target.id && ev.target.id.indexOf('s-') === 0) { readSettingsFields(); save(); return; }
   if (ev.target.id === 'j-line' || ev.target.id === 'j-harder') { const dr = draftFor(journalDate()); syncText(dr); dr.justSaved = false; save(); }
 });
 function syncText(dr) { if ($('j-line')) dr.line = $('j-line').value; if ($('j-harder')) dr.harder = $('j-harder').value; }
